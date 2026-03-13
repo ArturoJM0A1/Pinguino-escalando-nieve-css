@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Penguin's Eternal Climb - Escena Ártica Mejorada</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/normalize/8.0.1/normalize.min.css">
+    <style>
+        /* ===== VARIABLES DE DISEÑO ÁRTICO ===== */
+        :root {
+            /* Paleta de colores árticos */
+            --color-sky-dark: #1a2b4a;
+            --color-sky-mid: #2a3b5a;
+            --color-sky-light: #3a4b6a;
+            --color-horizon: #5a6b8a;
+            --color-snow-dark: #c0d0e0;
+            --color-snow-mid: #d0e0f0;
+            --color-snow-light: #e8f0f8;
+            --color-ice-blue: #a0c0e0;
+            --color-ice-light: #c0e0ff;
+            --color-penguin-black: #0a0a14;
+            --color-penguin-white: #f8f8ff;
+            --color-penguin-orange: #ff8833;
+            --color-penguin-feet: #f6c957;
+
+            /* Colores de estrellas y efectos nocturnos */
+            --color-star-bright: #ffffff;
+            --color-star-dim: #c0d0ff;
+            --color-moon: #f5f5d5;
+
+            /* Dimensiones */
+            --penguin-height: 100px;
+            --penguin-width: 70px;
+            --animation-duration: 1.6s;
+            --parallax-speed-1: 100s;
+            --parallax-speed-2: 200s;
+            --parallax-speed-3: 300s;
+            --snowfall-duration: 50s;
+        }
+
+        /* ===== RESET Y ESTILOS BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            background: linear-gradient(to bottom,
+                    var(--color-sky-dark) 0%,
+                    var(--color-sky-mid) 20%,
+                    var(--color-sky-light) 40%,
+                    var(--color-horizon) 60%,
+                    var(--color-snow-dark) 80%,
+                    var(--color-snow-mid) 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #2a3b5a;
+        }
+
+
+
+
+        /* ===== ESCENA PRINCIPAL ===== */
+        .scene {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            perspective: 1000px;
+        }
+
+        /* ===== CIELO CON ESTRELLAS ===== */
+        .night-sky {
+            position: absolute;
+            width: 100%;
+            height: 70%;
+            top: 0;
+            z-index: 1;
+        }
+
+        .star {
+            position: absolute;
+            background-color: rgb(251, 255, 177);
+            border-radius: 50%;
+            scale: 1.01;
+        }
+
+        .star.small {
+            width: 1px;
+            height: 1px;
+            box-shadow: 0 0 2px 1px rgba(255, 255, 255, 0.3);
+        }
+
+        .star.medium {
+            width: 2px;
+            height: 2px;
+            box-shadow: 0 0 3px 2px rgba(255, 255, 255, 0.4);
+        }
+
+        .star.large {
+            width: 3px;
+            height: 3px;
+            box-shadow: 0 0 4px 3px rgba(255, 255, 255, 0.5);
+            animation: twinkle 8s infinite alternate;
+        }
+
+        .moon {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            background-color: var(--color-moon);
+            border-radius: 50%;
+            top: 5%;
+            right: 5%;
+            box-shadow:
+                0 0 20px 10px rgba(245, 245, 213, 0.1),
+                0 0 40px 20px rgba(245, 245, 213, 0.05);
+        }
+
+        .moon::after {
+            content: '';
+            position: absolute;
+            width: 50%;
+            height: 50%;
+            background-color: rgba(0, 0, 0, 0.1);
+            border-radius: 50%;
+            top: 15%;
+            left: 15%;
+        }
+
+        /* ===== SUELO DE NIEVE (PRIMER PLANO) ===== */
+        .snow-ground {
+            position: absolute;
+            width: 100%;
+            height: 40%;
+            bottom: 0;
+            background: linear-gradient(to top,
+                    var(--color-snow-dark) 0%,
+                    var(--color-snow-mid) 20%,
+                    var(--color-snow-light) 60%,
+                    var(--color-snow-light) 100%);
+            z-index: 15;
+            box-shadow: inset 0 10px 30px rgba(255, 255, 255, 0.5);
+        }
+
+        /* Detalles del suelo de nieve */
+        .snow-ground::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 20px;
+            top: 0;
+            background: linear-gradient(90deg,
+                    transparent 0%,
+                    rgba(255, 255, 255, 0.8) 50%,
+                    transparent 100%);
+            filter: blur(5px);
+        }
+
+        /* ===== MONTAÑAS DISTANTES (FONDO) ===== */
+        .distant-mountains {
+            position: absolute;
+            width: 100%;
+            height: 60%;
+            bottom: 40%;
+            z-index: 2;
+            opacity: 0.8;
+        }
+
+        .mountain-range {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            bottom: 0;
+        }
+
+        .mountain {
+            position: absolute;
+            bottom: 0;
+            background: linear-gradient(to top,
+                    rgba(255, 255, 255, 0.1) 0%,
+                    rgba(255, 255, 255, 0.3) 30%,
+                    rgba(255, 255, 255, 0.6) 70%,
+                    rgba(255, 255, 255, 0.8) 100%);
+            border-radius: 5px 5px 0 0;
+            filter: blur(1px);
+        }
+
+        /* Montañas muy distantes */
+        .mountain-far-1 {
+            width: 250px;
+            height: 200px;
+            left: 5%;
+            animation: mountain-parallax-1 var(--parallax-speed-3) linear infinite;
+            clip-path: polygon(5% 60%, 0% 100%, 25% 100%, 35% 67%, 69% 100%, 70% 83%, 27% 9%, 0 100%, 100% 100%, 63% 42%);
+
+            opacity: 0.6;
+        }
+
+        .mountain-far-2 {
+            width: 300px;
+            height: 250px;
+            left: 40%;
+            animation: mountain-parallax-2 var(--parallax-speed-3) linear infinite;
+            clip-path: polygon(11% 45%, 22% 56%, 34% 38%, 43% 53%, 58% 39%, 77% 56%, 85% 42%, 100% 100%, 100% 100%, 15% 100%, 0 100%, 0% 85%);
+
+            opacity: 0.7;
+        }
+
+        .mountain-far-3 {
+            width: 200px;
+            height: 180px;
+            left: 70%;
+            animation: mountain-parallax-3 var(--parallax-speed-3) linear infinite;
+            clip-path: polygon(0% 100%, 30% 25%, 50% 5%, 70% 25%, 100% 100%);
+            opacity: 0.5;
+        }
+
+        /* NUEVAS MONTAÑAS DISTANTES */
+        .mountain-far-4 {
+            width: 280px;
+            height: 220px;
+            left: 15%;
+            animation: mountain-parallax-3 var(--parallax-speed-3) linear infinite;
+            clip-path: polygon(0% 100%, 20% 40%, 35% 20%, 65% 20%, 80% 40%, 100% 100%);
+            opacity: 0.6;
+        }
+
+        .mountain-far-5 {
+            width: 320px;
+            height: 240px;
+            left: 60%;
+            animation: mountain-parallax-2 var(--parallax-speed-3) linear infinite;
+            clip-path: polygon(0% 100%, 25% 30%, 45% 15%, 55% 15%, 75% 30%, 100% 100%);
+            opacity: 0.5;
+        }
+
+        .mountain-far-6 {
+            width: 200px;
+            height: 150px;
+            left: 85%;
+            animation: mountain-parallax-1 var(--parallax-speed-3) linear infinite;
+            clip-path: polygon(0% 100%, 35% 30%, 50% 10%, 70% 30%, 90% 100%);
+            opacity: 0.4;
+        }
+
+        /* ===== MONTAÑAS MEDIANAS (SEGUNDO PLANO) ===== */
+        .mid-mountains {
+            position: absolute;
+            width: 100%;
+            height: 50%;
+            bottom: 40%;
+            z-index: 3;
+            opacity: 0.9;
+        }
+
+        .mountain-mid-1 {
+            width: 350px;
+            height: 300px;
+            left: 10%;
+            animation: mountain-parallax-1 var(--parallax-speed-2) linear infinite;
+            clip-path: polygon(0% 100%, 15% 40%, 30% 20%, 50% 15%, 70% 20%, 85% 40%, 100% 100%);
+            background: linear-gradient(to top,
+                    rgba(255, 255, 255, 0.2) 0%,
+                    rgba(255, 255, 255, 0.4) 40%,
+                    rgba(255, 255, 255, 0.7) 80%,
+                    rgba(255, 255, 255, 0.9) 100%);
+            filter: blur(0.5px);
+        }
+
+        .mountain-mid-2 {
+            width: 400px;
+            height: 350px;
+            left: 50%;
+            animation: mountain-parallax-2 var(--parallax-speed-2) linear infinite;
+            clip-path: polygon(0% 100%, 10% 50%, 25% 30%, 50% 20%, 75% 30%, 90% 50%, 100% 100%);
+            background: linear-gradient(to top,
+                    rgba(255, 255, 255, 0.2) 0%,
+                    rgba(255, 255, 255, 0.5) 50%,
+                    rgba(255, 255, 255, 0.8) 100%);
+            filter: blur(0.5px);
+        }
+
+        /* NUEVAS MONTAÑAS MEDIANAS */
+        .mountain-mid-3 {
+            width: 380px;
+            height: 320px;
+            left: 25%;
+            animation: mountain-parallax-1 var(--parallax-speed-2) linear infinite;
+            clip-path: polygon(0% 100%, 12% 45%, 28% 25%, 48% 18%, 68% 25%, 88% 45%, 100% 100%);
+            background: linear-gradient(to top,
+                    rgba(255, 255, 255, 0.2) 0%,
+                    rgba(255, 255, 255, 0.4) 40%,
+                    rgba(255, 255, 255, 0.7) 80%,
+                    rgba(255, 255, 255, 0.9) 100%);
+            filter: blur(0.5px);
+        }
+
+        .mountain-mid-4 {
+            width: 350px;
+            height: 300px;
+            left: 75%;
+            animation: mountain-parallax-2 var(--parallax-speed-2) linear infinite;
+            clip-path: polygon(0% 100%, 15% 55%, 30% 35%, 50% 25%, 70% 35%, 85% 55%, 100% 100%);
+            background: linear-gradient(to top,
+                    rgba(255, 255, 255, 0.2) 0%,
+                    rgba(255, 255, 255, 0.5) 50%,
+                    rgba(255, 255, 255, 0.8) 100%);
+            filter: blur(0.5px);
+        }
+
+        /* ===== MONTAÑAS CERCANAS (TERCER PLANO) ===== */
+        .near-mountains {
+            position: absolute;
+            width: 100%;
+            height: 40%;
+            bottom: 40%;
+            z-index: 4;
+        }
+
+        .mountain-near-1 {
+            width: 450px;
+            height: 400px;
+            left: 20%;
+            animation: mountain-parallax-1 var(--parallax-speed-1) linear infinite;
+            clip-path: polygon(0% 100%, 5% 60%, 20% 40%, 40% 30%, 60% 30%, 80% 40%, 95% 60%, 100% 100%);
+            background: linear-gradient(to top,
+                    var(--color-snow-dark) 0%,
+                    var(--color-snow-mid) 50%,
+                    var(--color-snow-light) 100%);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .mountain-near-2 {
+            width: 500px;
+            height: 450px;
+            left: 60%;
+            animation: mountain-parallax-2 var(--parallax-speed-1) linear infinite;
+            clip-path: polygon(0% 100%, 8% 55%, 22% 35%, 45% 25%, 65% 25%, 85% 35%, 100% 100%);
+            background: linear-gradient(to top,
+                    var(--color-snow-dark) 0%,
+                    var(--color-snow-mid) 60%,
+                    var(--color-snow-light) 100%);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        /* NUEVAS MONTAÑAS CERCANAS */
+        .mountain-near-3 {
+            width: 480px;
+            height: 420px;
+            left: 5%;
+            animation: mountain-parallax-2 var(--parallax-speed-1) linear infinite;
+            clip-path: polygon(11% 45%, 22% 56%, 34% 38%, 43% 53%, 58% 39%, 77% 56%, 85% 42%, 100% 100%, 100% 100%, 15% 100%, 0 100%, 0% 85%);
+
+            background: linear-gradient(to top,
+                    var(--color-snow-dark) 0%,
+                    var(--color-snow-mid) 50%,
+                    var(--color-snow-light) 100%);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .mountain-near-4 {
+            width: 420px;
+            height: 380px;
+            left: 40%;
+            animation: mountain-parallax-1 var(--parallax-speed-1) linear infinite;
+            clip-path: polygon(0% 100%, 10% 60%, 25% 40%, 50% 30%, 75% 40%, 90% 60%, 100% 100%);
+            background: linear-gradient(to top,
+                    var(--color-snow-dark) 0%,
+                    var(--color-snow-mid) 60%,
+                    var(--color-snow-light) 100%);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        /* ===== EFECTO DE MOVIMIENTO HACIA LAS MONTAÑAS ===== */
+        .distant-mountains,
+        .mid-mountains,
+        .near-mountains {
+            animation: move-toward-mountains 600s linear infinite;
+        }
+
+        @keyframes move-toward-mountains {
+            0% {
+                transform: translateY(0) scale(1);
+            }
+
+            100% {
+                transform: translateY(-10%) scale(1.1);
+            }
+        }
+
+        /* ===== PINGÜINO MEJORADO (VISTO DE ESPALDAS) ===== */
+        .penguin-container {
+            position: absolute;
+            bottom: 20%;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 20;
+            filter: drop-shadow(0 5px 15px rgba(0, 0, 0, 0.3));
+        }
+
+        .penguin {
+            position: relative;
+            width: var(--penguin-width);
+            height: var(--penguin-height);
+            transform-style: preserve-3d;
+            image-rendering: pixelated;
+        }
+
+        /* Cuerpo principal del pingüino */
+        .penguin-body {
+            position: absolute;
+            width: 100%;
+            height: 70%;
+            bottom: 0;
+            background-color: var(--color-penguin-black);
+            border-radius: 50% 50% 40% 40%;
+            overflow: hidden;
+            animation: body-sway var(--animation-duration) ease-in-out infinite alternate;
+        }
+
+        /* Parche blanco en la espalda */
+        .penguin-body::before {
+            content: '';
+            position: absolute;
+            width: 60%;
+            height: 40%;
+            top: 10%;
+            left: 20%;
+            background-color: var(--color-penguin-white);
+            border-radius: 40% 40% 30% 30%;
+            clip-path: polygon(0% 0%, 100% 0%, 80% 100%, 20% 100%);
+        }
+
+        /* Cabeza del pingüino - vista de espaldas */
+        .penguin-head {
+            position: absolute;
+            width: 80%;
+            height: 35%;
+            top: -5%;
+            left: 10%;
+            background-color: var(--color-penguin-black);
+            border-radius: 50% 50% 40% 40%;
+            transform-origin: bottom center;
+            z-index: 2;
+            scale: 1.05;
+        }
+
+        /* Detalle de cabeza visto de espaldas */
+        .penguin-head::before {
+            content: '';
+            position: absolute;
+            width: 60%;
+            height: 40%;
+            top: 15%;
+            left: 20%;
+            background-color: rgba(91, 91, 91, 0.9);
+            border-radius: 50% 50% 30% 30%;
+            clip-path: polygon(0% 0%, 100% 0%, 80% 100%, 20% 100%);
+        }
+
+        /* PICO DEL PINGÜINO */
+        .penguin-beak {
+            position: absolute;
+            width: 10%;
+            height: 8%;
+            background-color: var(--color-penguin-orange);
+            top: 65%;
+            left: 97%;
+            transform: rotate(-5deg);
+            z-index: 3;
+            opacity: 0.8;
+            box-shadow: 0 0 3px rgba(254, 219, 47, 0.8);
+            margin-top: -56px;
+            clip-path: polygon(0 0, 0% 100%, 100% 50%);
+            scale: 2;
+        }
+
+        /* Detalle del pico */
+        .penguin-beak::after {
+            content: '';
+            position: absolute;
+            width: 60%;
+            height: 60%;
+            background-color: rgba(255, 200, 100, 0.5);
+            border-radius: 50%;
+            top: 20%;
+            left: 20%;
+        }
+
+        /* Alas del pingüino */
+        .penguin-wing {
+            position: absolute;
+            width: 35%;
+            height: 50%;
+            background-color: var(--color-penguin-black);
+            top: 25%;
+            border-radius: 50% 30% 30% 50%;
+            z-index: 1;
+        }
+
+        .penguin-wing.left {
+            left: -15%;
+            transform-origin: right center;
+            animation: wing-swing-left var(--animation-duration) ease-in-out infinite;
+        }
+
+        .penguin-wing.right {
+            right: -15%;
+            transform-origin: left center;
+            animation: wing-swing-right var(--animation-duration) ease-in-out infinite;
+        }
+
+        /* Detalle de plumas en las alas */
+        .penguin-wing::after {
+            content: '';
+            position: absolute;
+            width: 80%;
+            height: 30%;
+            top: 30%;
+            left: 10%;
+            background-color: rgba(248, 248, 255, 0.2);
+            border-radius: 10px;
+        }
+
+        /* Patas del pingüino */
+        .penguin-leg {
+            position: absolute;
+            width: 18%;
+            height: 25%;
+            bottom: -7px;
+            background-color: var(--color-penguin-orange);
+            z-index: -1;
+            border-radius: 5px 5px 0 0;
+            animation: leg-step var(--animation-duration) ease-in-out infinite;
+        }
+
+        .penguin-leg.left {
+            left: 30%;
+            transform-origin: top center;
+            animation-delay: calc(var(--animation-duration) / 2);
+        }
+
+        .penguin-leg.right {
+            right: 30%;
+            transform-origin: top center;
+        }
+
+        /* Pies del pingüino */
+        .penguin-foot {
+            position: absolute;
+            width: 180%;
+            height: 35%;
+            bottom: -15%;
+            left: -40%;
+            background-color: var(--color-penguin-feet);
+            border-radius: 50% 50% 20% 20%;
+            z-index: -2;
+            clip-path: polygon(0% 20%, 30% 0%, 70% 0%, 100% 20%, 100% 100%, 0% 100%);
+        }
+
+        /* Cola del pingüino */
+        .penguin-tail {
+            position: absolute;
+            width: 30%;
+            height: 15%;
+            bottom: 5%;
+            left: 35%;
+            background-color: rgb(62, 62, 62);
+            border-radius: 50% 50% 0 0;
+            z-index: 0;
+        }
+
+        /* ===== ANIMACIONES DEL PINGÜINO ===== */
+        /* Balanceo del cuerpo */
+        @keyframes body-sway {
+            0% {
+                transform: translateY(0) rotate(0deg);
+            }
+
+            100% {
+                transform: translateY(-2px) rotate(0.5deg);
+            }
+        }
+
+        /* Movimiento de alas */
+        @keyframes wing-swing-left {
+
+            0%,
+            100% {
+                transform: rotate(15deg) translateX(0);
+            }
+
+            50% {
+                transform: rotate(-3deg) translateX(3px);
+            }
+        }
+
+        @keyframes wing-swing-right {
+
+            0%,
+            100% {
+                transform: rotate(-15deg) translateX(0);
+            }
+
+            50% {
+                transform: rotate(3deg) translateX(-3px);
+            }
+        }
+
+        /* Movimiento de piernas */
+        @keyframes leg-step {
+
+            0%,
+            100% {
+                transform: rotate(10deg) translateY(0);
+                height: 25%;
+            }
+
+            50% {
+                transform: rotate(-5deg) translateY(-5px);
+                height: 28%;
+            }
+        }
+
+        /* ===== ANIMACIONES DE LAS MONTAÑAS ===== */
+        @keyframes mountain-parallax-1 {
+            0% {
+                transform: translateX(0);
+            }
+
+            100% {
+                transform: translateX(-100%);
+            }
+        }
+
+        @keyframes mountain-parallax-2 {
+            0% {
+                transform: translateX(0);
+            }
+
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+
+        @keyframes mountain-parallax-3 {
+            0% {
+                transform: translateX(0);
+            }
+
+            100% {
+                transform: translateX(-30%);
+            }
+        }
+
+        /* ===== SISTEMA DE NIEVE MEJORADO ===== */
+        .snow-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 6;
+        }
+
+        .snowflake {
+            position: absolute;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 50%;
+            opacity: 0.8;
+            top: -10px;
+            filter: blur(0.5px);
+            animation: snowfall var(--snowfall-duration) linear infinite;
+        }
+
+        /* Copos de nieve más grandes y variados */
+        .snowflake.large {
+            width: 6px;
+            height: 6px;
+            animation-duration: calc(var(--snowfall-duration) * 1.5);
+        }
+
+        .snowflake.medium {
+            width: 4px;
+            height: 4px;
+        }
+
+        .snowflake.small {
+            width: 2px;
+            height: 2px;
+            animation-duration: calc(var(--snowfall-duration) * 0.7);
+        }
+
+        @keyframes snowfall {
+            0% {
+                transform: translateY(0) translateX(0) rotate(0deg);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 0.9;
+            }
+
+            90% {
+                opacity: 0.7;
+            }
+
+            100% {
+                transform: translateY(100vh) translateX(100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes twinkle {
+            0% {
+                opacity: 0.3;
+            }
+
+            100% {
+                opacity: 1;
+            }
+        }
+
+        /* ===== HUELLAS EN LA NIEVE ===== */
+        .footprint-trail {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 16;
+        }
+
+        .footprint {
+            position: absolute;
+            width: 15px;
+            height: 20px;
+            background-color: rgb(174, 242, 253);
+            box-shadow: -10px 15px 103px 0px rgba(0, 0, 0, 0.75);
+            -webkit-box-shadow: -10px 15px 103px 0px rgba(0, 0, 0, 0.75);
+            -moz-box-shadow: -10px 15px 103px 0px rgba(0, 0, 0, 0.75);
+            scale: 1.2;
+            border-radius: 50% 50% 30% 30%;
+            opacity: 0;
+            animation: fade-footprint 20s linear forwards;
+            clip-path: polygon(0% 20%, 30% 0%, 70% 0%, 100% 20%, 100% 100%, 0% 100%);
+        }
+
+        @keyframes fade-footprint {
+            0% {
+                opacity: 0.8;
+                transform: scale(1);
+            }
+
+            50% {
+
+                background-color: rgba(174, 195, 253, 0.1);
+            }
+
+
+            77% {
+
+                background-color: rgba(254, 255, 238, 0.1);
+            }
+
+            100% {
+                opacity: 0.2;
+                transform: scale(0.3);
+            }
+        }
+
+        /* ===== PANEL DE INFORMACIÓN ===== */
+        .info-panel {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background-color: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid rgba(160, 192, 224, 0.5);
+            color: #2a3b5a;
+            font-family: 'Courier New', monospace;
+            z-index: 100;
+            max-width: 320px;
+            box-shadow: 0 5px 20px rgba(0, 20, 60, 0.2);
+            opacity: 0.5;
+
+        }
+
+        .info-panel h1 {
+            margin: 0 0 10px 0;
+            font-size: 1.8rem;
+            color: #1a2b4a;
+        }
+
+        .info-panel p {
+            margin: 0 0 15px 0;
+            font-size: 0.95rem;
+            opacity: 0.9;
+            line-height: 1.5;
+        }
+
+        .info-panel .subtitle {
+            font-style: italic;
+            color: #3a4b6a;
+            margin-bottom: 20px;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .controls button {
+            background-color: rgba(160, 192, 224, 0.8);
+            border: 1px solid rgba(100, 130, 180, 0.5);
+            color: #1a2b4a;
+            padding: 10px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            transition: all 0.3s;
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .controls button:hover {
+            background-color: rgba(180, 212, 244, 0.9);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(0, 20, 60, 0.2);
+        }
+
+        .controls button:active {
+            transform: translateY(0);
+        }
+
+        .speed-display {
+            margin-top: 15px;
+            font-size: 0.9rem;
+            color: #2a3b5a;
+            text-align: center;
+            padding: 8px;
+            background-color: rgba(160, 192, 224, 0.3);
+            border-radius: 4px;
+        }
+
+        /* ===== EFECTO DE VIENTO ===== */
+        .wind-effect {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 2;
+            opacity: 0.01;
+        }
+
+        .wind-particle {
+            position: absolute;
+            width: 100px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(200, 220, 255, 0.5), transparent);
+            animation: wind-flow 30s infinite linear;
+        }
+
+        @keyframes wind-flow {
+            0% {
+                transform: translateX(-100px) translateY(0);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 0.3;
+            }
+
+            90% {
+                opacity: 0.3;
+            }
+
+            100% {
+                transform: translateX(100vw) translateY(50px);
+                opacity: 0;
+            }
+        }
+
+        /* ===== RESPONSIVIDAD ===== */
+        @media (max-width: 768px) {
+            :root {
+                --penguin-height: 80px;
+                --penguin-width: 56px;
+            }
+
+            .info-panel {
+                top: 10px;
+                left: 10px;
+                right: 10px;
+                max-width: none;
+            }
+
+            .controls button {
+                min-width: 100px;
+            }
+
+            .moon {
+                width: 40px;
+                height: 40px;
+                top: 10%;
+                right: 10%;
+            }
+
+            .mountain-far-1,
+            .mountain-far-2,
+            .mountain-far-3,
+            .mountain-far-4,
+            .mountain-far-5,
+            .mountain-far-6,
+            .mountain-mid-1,
+            .mountain-mid-2,
+            .mountain-mid-3,
+            .mountain-mid-4,
+            .mountain-near-1,
+            .mountain-near-2,
+            .mountain-near-3,
+            .mountain-near-4 {
+                transform: scale(0.7);
+            }
+        }
+
+        @media (min-width: 1920px) {
+            :root {
+                --penguin-height: 120px;
+                --penguin-width: 84px;
+            }
+        }
+
+        /* ===== EFECTO DE NIEVE EN EL SUELO ===== */
+        .ground-snow-effect {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 14;
+        }
+
+        .ground-snow-particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background-color: rgba(255, 255, 255, 0.7);
+            border-radius: 50%;
+            bottom: 40%;
+            animation: ground-snow-drift 20s infinite linear;
+        }
+
+        @keyframes ground-snow-drift {
+            0% {
+                transform: translateX(0) translateY(0);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 0.7;
+            }
+
+            90% {
+                opacity: 0.5;
+            }
+
+            100% {
+                transform: translateX(200px) translateY(-20px);
+                opacity: 0;
+            }
+        }
+
+
+        /* ===== AUMENTAR TAMAÑO DE LAS MONTAÑAS CONFORME SE ACERCA EL PINGUINO ===== */
+
+
+        .tmountain {
+            transform-origin: bottom center;
+            animation: tmountainGrow 35s linear infinite;
+            scale: 0.96;
+        }
+
+        @keyframes tmountainGrow {
+            0% {
+                transform: scale(0.96);
+            }
+
+            25% {
+                /* 9s */
+                transform: scale(1);
+            }
+
+            50% {
+                /* 18s */
+                transform: scale(1.09);
+            }
+
+            75% {
+                /* 27s */
+                transform: scale(1.21);
+            }
+
+            100% {
+                /* 36s */
+                transform: scale(1.26);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="scene">
+        <!-- Cielo con estrellas -->
+        <div class="night-sky" id="nightSky">
+            <div class="moon"></div>
+        </div>
+
+        <!-- Montañas distantes (fondo) -->
+        <div class="distant-mountains">
+            <div class="mountain-range">
+                <div class="mountain mountain-far-1"></div>
+                <div class="mountain mountain-far-2"></div>
+                <div class="mountain mountain-far-3"></div>
+                <div class="mountain mountain-far-4"></div>
+                <div class="mountain mountain-far-5"></div>
+                <div class="mountain mountain-far-6 tmountain"></div>
+            </div>
+        </div>
+
+        <!-- Montañas medianas (segundo plano) -->
+        <div class="mid-mountains">
+            <div class="mountain mountain-mid-1"></div>
+            <div class="mountain mountain-mid-3"></div>
+            <div class="mountain mountain-mid-4"></div>
+            <div class="mountain mountain-mid-2 tmountain"></div>
+
+        </div>
+
+        <!-- Montañas cercanas (tercer plano) -->
+        <div class="near-mountains">
+            <div class="mountain mountain-near-1 "></div>
+            <div class="mountain mountain-near-2"></div>
+            <div class="mountain mountain-near-4 "></div>
+            <div class="mountain mountain-near-3 tmountain"></div>
+        </div>
+
+        <!-- Efecto de nieve en el suelo -->
+        <div class="ground-snow-effect" id="groundSnowEffect"></div>
+
+        <!-- Suelo de nieve -->
+        <div class="snow-ground"></div>
+
+        <!-- Efecto de viento -->
+        <div class="wind-effect" id="windEffect"></div>
+
+        <!-- Pista de huellas -->
+        <div class="footprint-trail" id="footprintTrail"></div>
+
+        <!-- Partículas de nieve (más intensas) -->
+        <div class="snow-container" id="snowContainer"></div>
+
+        <!-- Pingüino -->
+        <div class="penguin-container" id="penguinContainer">
+            <div class="penguin">
+                <div class="penguin-body"></div>
+                <div class="penguin-head"></div>
+                <div class="penguin-beak"></div>
+                <div class="penguin-wing left"></div>
+                <div class="penguin-wing right"></div>
+                <div class="penguin-tail"></div>
+                <div class="penguin-leg left">
+                    <div class="penguin-foot"></div>
+                </div>
+                <div class="penguin-leg right">
+                    <div class="penguin-foot"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel de información y controles -->
+        <div class="info-panel">
+            <h1>Pingüino</h1>
+            <p class="subtitle">Por: Arturo Juárez Monroy</p>
+            <p>Con nieve cayendo intensamente y montañas blancas en el horizonte. El pingüino
+                continúa su viaje hacia el horizonte.</p>
+
+            <div class="controls">
+                <button id="pauseBtn">⏸ Pausar</button>
+                <button id="speedUpBtn">⚡ Acelerar</button>
+                <button id="speedDownBtn">🐌 Desacelerar</button>
+                <button id="resetBtn">🔄 Reiniciar</button>
+            </div>
+
+            <div class="speed-display">
+                Velocidad: <span id="speedValue">1.0x</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== CONFIGURACIÓN INICIAL =====
+        document.addEventListener('DOMContentLoaded', function () {
+            // Referencias a elementos
+            const pauseBtn = document.getElementById('pauseBtn');
+            const speedUpBtn = document.getElementById('speedUpBtn');
+            const speedDownBtn = document.getElementById('speedDownBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const speedValue = document.getElementById('speedValue');
+            const nightSky = document.getElementById('nightSky');
+            const snowContainer = document.getElementById('snowContainer');
+            const windEffect = document.getElementById('windEffect');
+            const footprintTrail = document.getElementById('footprintTrail');
+            const groundSnowEffect = document.getElementById('groundSnowEffect');
+
+            // Estado de la animación
+            let isPaused = false;
+            let speedMultiplier = 0.8;
+            let lastFootprintTime = 0;
+            let footprintInterval = 1200;
+
+            // ===== GENERACIÓN DE ESTRELLAS =====
+            function generateStars(count) {
+                for (let i = 0; i < count; i++) {
+                    const star = document.createElement('div');
+                    star.classList.add('star');
+
+                    // Tamaño aleatorio
+                    const sizes = ['small', 'medium', 'large'];
+                    const size = sizes[Math.floor(Math.random() * sizes.length)];
+                    star.classList.add(size);
+
+                    // Posición aleatoria
+                    star.style.left = `${Math.random() * 100}%`;
+                    star.style.top = `${Math.random() * 70}%`;
+
+                    // Brillo aleatorio
+                    const brightness = Math.random() * 0.7 + 0.3;
+                    star.style.opacity = brightness;
+
+                    // Para estrellas grandes, añadir parpadeo aleatorio
+                    if (size === 'large') {
+                        star.style.animationDelay = `${Math.random() * 5}s`;
+                        star.style.animationDuration = `${(Math.random() * 3 + 5) / speedMultiplier}s`;
+                    }
+
+                    nightSky.appendChild(star);
+                }
+            }
+
+            // ===== GENERACIÓN DE NIEVE INTENSA =====
+            function generateSnowflakes(count) {
+                for (let i = 0; i < count; i++) {
+                    const snowflake = document.createElement('div');
+
+                    // Tamaño aleatorio con diferentes clases
+                    const sizes = ['small', 'medium', 'large'];
+                    const size = sizes[Math.floor(Math.random() * sizes.length)];
+                    snowflake.classList.add('snowflake', size);
+
+                    // Posición aleatoria
+                    snowflake.style.left = `${Math.random() * 100}%`;
+
+                    // Opacidad aleatoria
+                    const opacity = Math.random() * 0.7 + 0.5; // Más opacos
+                    snowflake.style.opacity = opacity;
+
+                    // Duración y retardo de animación
+                    const duration = Math.random() * 40 + 40; // Más lentos
+                    const delay = Math.random() * 15;
+
+                    snowflake.style.animation = `snowfall ${duration / speedMultiplier}s linear infinite`;
+                    snowflake.style.animationDelay = `${delay}s`;
+
+                    snowContainer.appendChild(snowflake);
+                }
+            }
+
+            // ===== GENERACIÓN DE NIEVE EN EL SUELO =====
+            function generateGroundSnow(count) {
+                for (let i = 0; i < count; i++) {
+                    const particle = document.createElement('div');
+                    particle.classList.add('ground-snow-particle');
+
+                    // Posición aleatoria en la parte inferior
+                    particle.style.left = `${Math.random() * 100}%`;
+                    particle.style.bottom = `${40 + Math.random() * 10}%`;
+
+                    // Tamaño aleatorio
+                    const size = Math.random() * 2 + 2;
+                    particle.style.width = `${size}px`;
+                    particle.style.height = `${size}px`;
+
+                    // Duración aleatoria
+                    const duration = Math.random() * 15 + 15;
+                    particle.style.animationDuration = `${duration / speedMultiplier}s`;
+                    particle.style.animationDelay = `${Math.random() * 10}s`;
+
+                    groundSnowEffect.appendChild(particle);
+                }
+            }
+
+            // ===== GENERACIÓN DE VIENTO =====
+            function generateWindParticles(count) {
+                for (let i = 0; i < count; i++) {
+                    const particle = document.createElement('div');
+                    particle.classList.add('wind-particle');
+
+                    // Posición aleatoria
+                    particle.style.top = `${Math.random() * 100}%`;
+                    particle.style.left = `${Math.random() * 100}%`;
+
+                    // Duración aleatoria
+                    const duration = Math.random() * 20 + 20;
+                    particle.style.animationDuration = `${duration / speedMultiplier}s`;
+                    particle.style.animationDelay = `${Math.random() * 10}s`;
+
+                    windEffect.appendChild(particle);
+                }
+            }
+
+            // ===== GENERACIÓN DE HUELLAS =====
+            function createFootprint() {
+                const now = Date.now();
+                if (now - lastFootprintTime < footprintInterval / speedMultiplier) return;
+
+                lastFootprintTime = now;
+
+                // Crear huella izquierda
+                createSingleFootprint('left');
+
+                // Crear huella derecha después de un pequeño retraso
+                setTimeout(() => {
+                    createSingleFootprint('right');
+                }, 400 / speedMultiplier);
+            }
+
+            function createSingleFootprint(side) {
+                const footprint = document.createElement('div');
+                footprint.classList.add('footprint');
+
+                // Posición fija en la parte inferior de la pantalla
+                let left;
+                if (side === 'left') {
+                    left = 45 + (Math.random() * 5 - 2.5);
+                } else {
+                    left = 55 + (Math.random() * 5 - 2.5);
+                }
+
+                // Las huellas aparecen cerca de la parte inferior (sobre la nieve)
+                const bottom = 20 + Math.random() * 5;
+
+                footprint.style.left = `${left}%`;
+                footprint.style.bottom = `${bottom}%`;
+
+                // Tamaño más pequeño
+                const size = Math.random() * 4 + 10;
+                footprint.style.width = `${size}px`;
+                footprint.style.height = `${size * 0.6}px`;
+
+                // Rotación aleatoria
+                const rotation = Math.random() * 20 - 10;
+                footprint.style.transform = `rotate(${rotation}deg)`;
+
+                // Duración de la animación más larga
+                footprint.style.animationDuration = `${20 / speedMultiplier}s`;
+
+                footprintTrail.appendChild(footprint);
+
+                // Eliminar huella después de que termine la animación
+                setTimeout(() => {
+                    if (footprint.parentNode) {
+                        footprint.parentNode.removeChild(footprint);
+                    }
+                }, 20000 / speedMultiplier);
+            }
+
+            // ===== CONTROL DE ANIMACIONES =====
+            pauseBtn.addEventListener('click', function () {
+                isPaused = !isPaused;
+
+                // Seleccionar todos los elementos con animaciones
+                const animatedElements = document.querySelectorAll('*');
+
+                animatedElements.forEach(element => {
+                    const computedStyle = window.getComputedStyle(element);
+                    const animationName = computedStyle.getPropertyValue('animation-name');
+
+                    if (animationName && animationName !== 'none') {
+                        if (isPaused) {
+                            element.style.animationPlayState = 'paused';
+                        } else {
+                            element.style.animationPlayState = 'running';
+                        }
+                    }
+                });
+
+                pauseBtn.innerHTML = isPaused ? '▶ Reanudar' : '⏸ Pausar';
+            });
+
+            // ===== CONTROL DE VELOCIDAD =====
+            speedUpBtn.addEventListener('click', function () {
+                if (speedMultiplier < 3.0) {
+                    speedMultiplier += 0.1;
+                    updateAnimationSpeeds();
+                    updateSpeedDisplay();
+                    footprintInterval = 1200 / speedMultiplier;
+                }
+            });
+
+            speedDownBtn.addEventListener('click', function () {
+                if (speedMultiplier > 0.2) {
+                    speedMultiplier -= 0.1;
+                    updateAnimationSpeeds();
+                    updateSpeedDisplay();
+                    footprintInterval = 1200 / speedMultiplier;
+                }
+            });
+
+            resetBtn.addEventListener('click', function () {
+                speedMultiplier = 0.8;
+                updateAnimationSpeeds();
+                updateSpeedDisplay();
+                footprintInterval = 1200;
+            });
+
+            // ===== ACTUALIZAR VELOCIDAD DE ANIMACIONES =====
+            function updateAnimationSpeeds() {
+                // Actualizar CSS custom properties
+                document.documentElement.style.setProperty('--animation-duration', `${1.6 / speedMultiplier}s`);
+                document.documentElement.style.setProperty('--parallax-speed-1', `${100 / speedMultiplier}s`);
+                document.documentElement.style.setProperty('--parallax-speed-2', `${200 / speedMultiplier}s`);
+                document.documentElement.style.setProperty('--parallax-speed-3', `${300 / speedMultiplier}s`);
+                document.documentElement.style.setProperty('--snowfall-duration', `${50 / speedMultiplier}s`);
+
+                // Actualizar animaciones de nieve existentes
+                const snowflakes = document.querySelectorAll('.snowflake');
+                snowflakes.forEach(flake => {
+                    const currentAnimation = flake.style.animation;
+                    if (currentAnimation) {
+                        const newAnimation = currentAnimation.replace(/\d+(\.\d+)?s/g, function (match) {
+                            const duration = parseFloat(match);
+                            return `${duration * (1 / speedMultiplier)}s`;
+                        });
+                        flake.style.animation = newAnimation;
+                    }
+                });
+
+                // Actualizar animaciones de nieve en el suelo
+                const groundSnow = document.querySelectorAll('.ground-snow-particle');
+                groundSnow.forEach(particle => {
+                    const currentDuration = particle.style.animationDuration;
+                    if (currentDuration) {
+                        const duration = parseFloat(currentDuration);
+                        particle.style.animationDuration = `${duration * (1 / speedMultiplier)}s`;
+                    }
+                });
+
+                // Actualizar animaciones de viento
+                const windParticles = document.querySelectorAll('.wind-particle');
+                windParticles.forEach(particle => {
+                    const currentDuration = particle.style.animationDuration;
+                    if (currentDuration) {
+                        const duration = parseFloat(currentDuration);
+                        particle.style.animationDuration = `${duration * (1 / speedMultiplier)}s`;
+                    }
+                });
+
+                // Actualizar animaciones de estrellas
+                const largeStars = document.querySelectorAll('.star.large');
+                largeStars.forEach(star => {
+                    const currentDuration = star.style.animationDuration;
+                    if (currentDuration) {
+                        const duration = parseFloat(currentDuration);
+                        star.style.animationDuration = `${duration * (1 / speedMultiplier)}s`;
+                    }
+                });
+
+                // Actualizar animación de montañas
+                const mountains = document.querySelectorAll('.distant-mountains, .mid-mountains, .near-mountains');
+                mountains.forEach(mountain => {
+                    const currentAnimation = mountain.style.animation;
+                    if (currentAnimation) {
+                        const newAnimation = currentAnimation.replace(/\d+(\.\d+)?s/g, function (match) {
+                            const duration = parseFloat(match);
+                            return `${duration * (1 / speedMultiplier)}s`;
+                        });
+                        mountain.style.animation = newAnimation;
+                    }
+                });
+            }
+
+            // ===== ACTUALIZAR VISUALIZACIÓN DE VELOCIDAD =====
+            function updateSpeedDisplay() {
+                speedValue.textContent = `${speedMultiplier.toFixed(1)}x`;
+
+                // Cambiar color según la velocidad
+                if (speedMultiplier > 1.5) {
+                    speedValue.style.color = '#ff6633';
+                } else if (speedMultiplier < 0.5) {
+                    speedValue.style.color = '#3388ff';
+                } else {
+                    speedValue.style.color = '#2a3b5a';
+                }
+            }
+
+            // ===== INICIALIZACIÓN =====
+            function init() {
+                // Generar elementos
+                generateStars(150);
+                generateSnowflakes(120); // MUCHA MÁS NIEVE
+                generateGroundSnow(60); // Nieve en el suelo
+                generateWindParticles(10);
+
+                // Configurar estado inicial
+                updateSpeedDisplay();
+                updateAnimationSpeeds();
+
+                // Crear huellas periódicamente
+                setInterval(createFootprint, 600);
+
+                // Añadir instrucción de teclado
+                document.addEventListener('keydown', function (e) {
+                    switch (e.key) {
+                        case ' ':
+                        case 'Spacebar':
+                            e.preventDefault();
+                            pauseBtn.click();
+                            break;
+                        case 'ArrowUp':
+                        case '+':
+                            e.preventDefault();
+                            speedUpBtn.click();
+                            break;
+                        case 'ArrowDown':
+                        case '-':
+                            e.preventDefault();
+                            speedDownBtn.click();
+                            break;
+                        case 'r':
+                        case 'R':
+                            e.preventDefault();
+                            resetBtn.click();
+                            break;
+                    }
+                });
+
+                // Mostrar instrucciones de teclado
+                console.log('Controles de teclado:');
+                console.log('Espacio: Pausar/Reanudar');
+                console.log('Flecha arriba / +: Acelerar');
+                console.log('Flecha abajo / -: Desacelerar');
+                console.log('R: Reiniciar velocidad');
+            }
+
+            // Iniciar la aplicación
+            init();
+        });
+    </script>
+</body>
+
+</html>
